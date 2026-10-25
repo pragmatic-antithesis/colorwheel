@@ -27,3 +27,23 @@ export function pointerToWheelSelection(
   const angle = (Math.atan2(-y, x) * 180) / Math.PI;
   return { hue: normalizeHue(Math.round(angle)), saturation };
 }
+
+export function pieSlice(startAngle: number, endAngle: number, radius = 50): string {
+  // Normalise the span so the arc always takes the short way around.
+  let span = endAngle - startAngle;
+  while (span >= 360) span -= 360;
+  while (span < 0) span += 360;
+  const end = startAngle + span;
+  const largeArc = span > 180 ? 1 : 0;
+
+  const xy = (angle: number): [number, number] => {
+    const rad = (angle * Math.PI) / 180;
+    return [50 + radius * Math.cos(rad), 50 - radius * Math.sin(rad)];
+  };
+
+  const [x1, y1] = xy(startAngle);
+  const [x2, y2] = xy(end);
+
+  // sweep-flag=0 because our angles increase CCW; SVG "positive" is CW.
+  return `M 50 50 L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 0 ${x2} ${y2} Z`;
+}

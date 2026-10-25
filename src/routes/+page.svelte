@@ -1,17 +1,23 @@
 <script lang="ts">
   import ColorWheel from '#lib/components/ColorWheel.svelte';
-  import ColorSwatch from '#lib/components/ColorSwatch.svelte';
-  import { ColorWheelState } from '#lib/color-wheel-state.svelte.ts';
-  import { copyText } from '#lib/clipboard.ts';
+  import ColorTile from '#lib/components/ColorTile.svelte';
+  import { ColorWheelState, type Scheme } from '#lib/color-wheel-state.svelte.ts';
 
   const state = new ColorWheelState();
+
+  const schemes: { value: Scheme; label: string }[] = [
+    { value: 'complementary', label: 'Complementary (180°)' },
+    { value: 'analogous',     label: 'Analogous (±30°)' },
+    { value: 'triadic',       label: 'Triadic (120°)' },
+    { value: 'tetradic',      label: 'Tetradic (90°)' },
+  ];
 </script>
 
 <svelte:head>
   <title>Interactive Color Wheel</title>
   <meta
     name="description"
-    content="Explore hues, saturation, and opposite colors on a mathematical color wheel."
+    content="Explore hues, saturation, and colour harmonies on a mathematical color wheel."
   />
 </svelte:head>
 
@@ -26,23 +32,33 @@
     <ColorWheel {state} />
   </div>
 
-  <section class="colors" aria-label="Selected colors">
-    <ColorSwatch hex={state.selectedHex} description="Selected color" />
-    <ColorSwatch hex={state.oppositeHex} description="Opposite color" />
+  <label class="scheme">
+    Harmony
+    <select bind:value={state.scheme}>
+      {#each schemes as s (s.value)}
+        <option value={s.value}>{s.label}</option>
+      {/each}
+    </select>
+  </label>
+
+  <section
+    class="palette"
+    style:--cols={state.palette.length}
+    aria-label="Selected color harmony"
+  >
+    {#each state.palette as entry, i (entry.hue)}
+      <ColorTile
+        hex={entry.hex}
+        hue={entry.hue}
+        label={i === 0 ? 'Selected' : `${Math.round(((entry.hue - state.hue + 540) % 360) - 180)}°`}
+      />
+    {/each}
   </section>
 
   <section class="details" aria-live="polite">
     <p>Hue: {state.hue}°</p>
-    <p>Opposite hue: {state.oppositeHue}°</p>
     <p>Saturation: {(state.saturation * 100).toFixed(1)}%</p>
   </section>
-
-  <button
-    class="copy-both"
-    onclick={() => copyText(`${state.selectedHex}\n${state.oppositeHex}`)}
-  >
-    Copy both hex codes
-  </button>
 </main>
 
 <style>
@@ -56,28 +72,34 @@
     gap: 1rem;
   }
 
-  h1 {
-    margin: 0;
-    font-size: 2rem;
-  }
+  h1 { margin: 0; font-size: 2rem; }
 
-  .subtitle {
-    max-width: 36rem;
-    margin: 0;
+  .subtitle { max-width: 36rem; margin: 0; color: #aaa; text-align: center; }
+
+  .wheel-container { width: min(80vw, 440px); margin: 1rem 0; }
+
+  .scheme {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     color: #aaa;
-    text-align: center;
+    font-size: 0.9rem;
   }
 
-  .wheel-container {
-    width: min(80vw, 440px);
-    margin: 1rem 0;
+  .scheme select {
+    padding: 0.4rem 0.6rem;
+    border: 1px solid #555;
+    border-radius: 6px;
+    background: #22222a;
+    color: white;
+    font: inherit;
   }
 
-  .colors {
+  .palette {
     width: min(100%, 440px);
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+    gap: 0.75rem;
   }
 
   .details {
@@ -89,26 +111,9 @@
     font-size: 0.9rem;
   }
 
-  .details p {
-    margin: 0;
-  }
-
-  .copy-both {
-    padding: 0.7rem 1rem;
-    border: 1px solid #555;
-    border-radius: 8px;
-    background: #292933;
-    color: white;
-    cursor: pointer;
-  }
-
-  .copy-both:hover {
-    background: #393945;
-  }
+  .details p { margin: 0; }
 
   @media (max-width: 360px) {
-    .colors {
-      gap: 0.5rem;
-    }
+    .palette { gap: 0.4rem; }
   }
 </style>
