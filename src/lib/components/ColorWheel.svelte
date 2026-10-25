@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import type { ColorWheelState } from '#lib/color-wheel-state.svelte.ts';
-  import { pointerToWheelSelection } from '#lib/color/wheel-geometry.ts';
+  import { pointOnWheel, pointerToWheelSelection } from '#lib/color/wheel-geometry.ts';
   import { renderColorWheel } from '#lib/color/wheel-renderer.ts';
 
   let { state }: { state: ColorWheelState } = $props();
@@ -13,14 +13,23 @@
     renderColorWheel(canvas);
   });
 
-  function updateSelection(event: PointerEvent) {
-    const selection = pointerToWheelSelection(
-      event.clientX,
-      event.clientY,
-      wheel.getBoundingClientRect(),
+
+  const vertices = $derived(
+      state.palette.map((entry) => pointOnWheel(entry.hue, state.saturation)),
     );
-    if (selection) state.select(selection);
-  }
+
+    const pointsAttr = $derived(
+      vertices.map((p) => `${p.x},${p.y}`).join(' '),
+    );
+
+    function updateSelection(event: PointerEvent) {
+      const selection = pointerToWheelSelection(
+        event.clientX,
+        event.clientY,
+        wheel.getBoundingClientRect(),
+      );
+      if (selection) state.select(selection);
+    }
 </script>
 
 <div
@@ -37,6 +46,22 @@
   }}
 >
   <canvas class="wheel-canvas" bind:this={canvas} aria-hidden="true"></canvas>
+
+  <svg class="gamut" viewBox="0 0 100 100" aria-hidden="true">
+    {#if vertices.length >= 3}
+      <polygon points={pointsAttr} class="poly" />
+    {:else if vertices.length === 2}
+      <line
+        x1={vertices[0].x} y1={vertices[0].y}
+        x2={vertices[1].x} y2={vertices[1].y}
+        class="poly"
+      />
+    {/if}
+
+    {#each vertices as p, i (i)}
+      <circle cx={p.x} cy={p.y} r="1.6" class="vertex" style:fill={state.palette[i].hex} />
+    {/each}
+  </svg>
 
   <div class="diameter"></div>
 
@@ -118,4 +143,28 @@
     border: 1px solid white;
     pointer-events: none;
   }
+
+  .gamut {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .poly {
+      fill: rgb(255 255 255 / 8%);
+      stroke: rgb(255 255 255 / 85%);
+      stroke-width: 0.5;
+      stroke-linejoin: round;
+      /* Halo keeps the stroke readable on light hues like yellow. */
+      filter: drop-shadow(0 0 0.6px rgb(0 0 0 / 80%));
+    }
+
+    .vertex {
+      stroke: white;
+      stroke-width: 0.4;
+      filter: drop-shadow(0 0 0.5px rgb(0 0 0 / 80%));
+    }
 </style>
