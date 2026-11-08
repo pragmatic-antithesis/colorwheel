@@ -1,48 +1,70 @@
-import { hsvToHex } from '#lib/color/color.ts';
-import { pointOnWheel, type WheelSelection } from '#lib/color/wheel-geometry.ts';
+import { hsvToHex, normalizeHue } from '#lib/color/color.ts';
+import { pointOnWheel, type WheelSelection, type WheelPoint } from '#lib/color/wheel-geometry.ts';
 
-export type Scheme = 'complementary' | 'analogous' | 'triadic' | 'tetradic';
+export const SCHEMES = {
+  complementary: { label: 'Complementary (180)', offsets: [0, 180] },
+  analogous: { label: 'Analogous (±30º', offsets: [-30, 0, 30] },
+  triadic: { label: 'Triadic (120º)', offsets: [0, 120, 240] },
+  tetradic: { label: 'Tetradic (90)', offsets: [0, 90, 180, 270] },
+} as const ;
+
+export type Scheme = keyof typeof SCHEMES;
 
 export interface PaletteEntry {
+  offset: number;
   hue: number;
   hex: string;
+  point: WheelPoint;
 }
 
 export class ColorWheelState {
   hue = $state(30);
   saturation = $state(0.8);
   scheme = $state<Scheme>('complementary');
+  tilt = $state(0);
+  speed = $state(60);
+  direction = $state<'counterclockwise' | 'clockwise'>('counterclockwise');
+  spinRadius = $state<number | null>(null);
+  spinning = $state(false);
 
-  oppositeHue = $derived((this.hue + 180) % 360);
-  selectedHex = $derived(hsvToHex(this.hue, this.saturation));
-  oppositeHex = $derived(hsvToHex(this.oppositeHue, this.saturation));
+  selectedHex = $derived(hsvToHex(this.hue + this.tilt, this.saturation));
+  oppositeHex = $derived(hsvToHex(this.hue + 180, this.saturation));
   selectedPoint = $derived(pointOnWheel(this.hue, this.saturation));
-  oppositePoint = $derived(pointOnWheel(this.oppositeHue, this.saturation));
+  oppositePoint = $derived(pointOnWheel(this.hue + 180, this.saturation));
 
-  /** Hue offsets (degrees from the selected hue) for each scheme. */
-  readonly schemeHues = $derived.by((): number[] => {
-    const h = this.hue;
-    switch (this.scheme) {
-      case 'complementary':
-        return [h, (h + 180) % 360];
-      case 'analogous':
-        return [(h + 330) % 360, h, (h + 30) % 360];
-      case 'triadic':
-        return [h, (h + 120) % 360, (h + 240) % 360];
-      case 'tetradic':
-        return [h, (h + 90) % 360, (h + 180) % 360, (h + 270) % 360];
-    }
-  });
-
-  readonly palette = $derived(
-    this.schemeHues.map((hue): PaletteEntry => ({
-      hue,
-      hex: hsvToHex(hue, this.saturation),
-    })),
-  );
+  palette = $derived(
+    SCHEMES[this.scheme].offsets.map((offset): PaletteEntry => {
+      const hue = normalizeHue(this.hue + offset + (offset === 0 ? this.tilt : 0));
+      return {
+        offset,
+        hue,
+        hex: hsvToHex(hue, this.saturation),
+        point: pointOnWheel(hue, this.saturation),
+      };
+    })
+  )
 
   select({ hue, saturation }: WheelSelection): void {
     this.saturation = saturation;
     if (hue !== null) this.hue = hue;
+  }
+
+  nudge(hueDelta: number, saturationDelta: number): void {
+    this.hue = normalizeHue(this.hue + hueDelta);
+    this.saturation = Math.min(1, Math.max(0, this.saturation + saturationDelta));
+  }
+
+  startSpin(): void {
+    if (this.spinRadius !== null) this.saturation = this.spinRadius;
+    this.spinning = true;
+  }
+
+  stopSpin(): void {
+    this.spinning = false;
+  }
+
+  advance(seconds: number): void {
+    const sign = this.direction === 'counterclockwise' ? 1 : -1;
+    this.hue = normalizeHue(this.hue + sign * this.speed * seconds);
   }
 }

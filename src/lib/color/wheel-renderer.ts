@@ -2,7 +2,6 @@ import { hsvToRgb } from '#lib/color/color.ts';
 
 const WHEEL_SIZE = 512;
 
-/** Paint the HSV wheel onto a canvas. Idempotent; safe to call on mount. */
 export function renderColorWheel(canvas: HTMLCanvasElement): void {
   const size = WHEEL_SIZE;
   canvas.width = size;

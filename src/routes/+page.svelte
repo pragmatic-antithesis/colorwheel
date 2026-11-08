@@ -1,17 +1,17 @@
 <script lang="ts">
   import ColorWheel from '#lib/components/ColorWheel.svelte';
   import ColorTile from '#lib/components/ColorTile.svelte';
-  import { ColorWheelState, type Scheme } from '#lib/color-wheel-state.svelte.ts';
+  import SidePanel from '#lib/components/SidePanel.svelte';
+  import SpinControls from '#lib/components/SpinControls.svelte'
+  import { ColorWheelState, SCHEMES } from '#lib/color-wheel-state.svelte.ts';
 
-  const state = new ColorWheelState();
+  const wheel = new ColorWheelState();
 
-  const schemes: { value: Scheme; label: string }[] = [
-    { value: 'complementary', label: 'Complementary (180°)' },
-    { value: 'analogous',     label: 'Analogous (±30°)' },
-    { value: 'triadic',       label: 'Triadic (120°)' },
-    { value: 'tetradic',      label: 'Tetradic (90°)' },
-  ];
+  let dragging = false;
+  const SNAP = 3;
 </script>
+
+<svelte:window onpointerup={() => (dragging = false)} onpointercancel={() => (dragging = false)} />
 
 <svelte:head>
   <title>Interactive Color Wheel</title>
@@ -29,35 +29,56 @@
   </p>
 
   <div class="wheel-container">
-    <ColorWheel {state} />
+    <SidePanel side="left" color={wheel.selectedHex} />
+    <ColorWheel {wheel} />
+    <SidePanel side="right" color={wheel.oppositeHex} />
   </div>
 
   <label class="scheme">
     Harmony
-    <select bind:value={state.scheme}>
-      {#each schemes as s (s.value)}
-        <option value={s.value}>{s.label}</option>
+    <select bind:value={wheel.scheme}>
+      {#each Object.entries(SCHEMES) as [value, {label}] (value)}
+        <option {value}>{label}</option>
       {/each}
     </select>
   </label>
 
+  <label class="scheme">
+      Offset
+      <input
+          type="range"
+          min="-180"
+          max="180"
+          step="1"
+          value={wheel.tilt}
+          onpointerdown={() => (dragging = true)}
+          oninput={(event) => {
+            let value = event.currentTarget.valueAsNumber;
+            if (dragging && Math.abs(value) < SNAP) {
+              value = 0;
+              event.currentTarget.value = '0';
+            }
+            wheel.tilt = value;
+          }}
+      />
+      <output>{wheel.tilt}º</output>
+  </label>
+
+  <SpinControls {wheel} />
+
   <section
     class="palette"
-    style:--cols={state.palette.length}
+    style:--cols={wheel.palette.length}
     aria-label="Selected color harmony"
   >
-    {#each state.palette as entry, i (entry.hue)}
-      <ColorTile
-        hex={entry.hex}
-        hue={entry.hue}
-        label={i === 0 ? 'Selected' : `${Math.round(((entry.hue - state.hue + 540) % 360) - 180)}°`}
-      />
+    {#each wheel.palette as entry (entry.offset)}
+      <ColorTile {entry}/>
     {/each}
   </section>
 
   <section class="details" aria-live="polite">
-    <p>Hue: {state.hue}°</p>
-    <p>Saturation: {(state.saturation * 100).toFixed(1)}%</p>
+    <p>Hue: {Math.round(wheel.hue)}°</p>
+    <p>Saturation: {(wheel.saturation * 100).toFixed(1)}%</p>
   </section>
 </main>
 
@@ -76,7 +97,7 @@
 
   .subtitle { max-width: 36rem; margin: 0; color: #aaa; text-align: center; }
 
-  .wheel-container { width: min(80vw, 440px); margin: 1rem 0; }
+  .wheel-container { position: relative; width: min(80vw, 440px); margin: 1rem 0; }
 
   .scheme {
     display: flex;

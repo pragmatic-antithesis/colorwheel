@@ -1,65 +1,65 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import type { ColorWheelState } from '#lib/color-wheel-state.svelte.ts';
-  import { pointOnWheel, pointerToWheelSelection } from '#lib/color/wheel-geometry.ts';
+  import { pointerToWheelSelection } from '#lib/color/wheel-geometry.ts';
   import { renderColorWheel } from '#lib/color/wheel-renderer.ts';
 
-  let { state }: { state: ColorWheelState } = $props();
+  let { wheel }: { wheel: ColorWheelState } = $props();
 
-  let wheel: HTMLDivElement;
-  let canvas: HTMLCanvasElement;
+  const points = $derived(wheel.palette.map(({ point }) => point));
 
-  onMount(() => {
-    renderColorWheel(canvas);
-  });
-
-
-  const vertices = $derived(
-      state.palette.map((entry) => pointOnWheel(entry.hue, state.saturation)),
+  function select(event: PointerEvent & { currentTarget: HTMLElement }) {
+    const selection = pointerToWheelSelection(
+      event.clientX,
+      event.clientY,
+      event.currentTarget.getBoundingClientRect(),
     );
+    if (selection) wheel.select(selection);
+  }
 
-    const pointsAttr = $derived(
-      vertices.map((p) => `${p.x},${p.y}`).join(' '),
-    );
-
-    function updateSelection(event: PointerEvent) {
-      const selection = pointerToWheelSelection(
-        event.clientX,
-        event.clientY,
-        wheel.getBoundingClientRect(),
-      );
-      if (selection) state.select(selection);
-    }
+function onkeydown(event: KeyboardEvent) {
+  const step = event.shiftKey ? 10 : 1;
+  const deltas: Record<string, [hue: number, saturation: number]> = {
+    ArrowLeft: [-step, 0],
+    ArrowRight: [step, 0],
+    ArrowUp: [0, step / 100],
+    ArrowDown: [0, -step / 100],
+  };
+  const delta = deltas[event.key];
+  if (!delta) return;
+  event.preventDefault();
+  wheel.nudge(...delta);
+}
 </script>
 
 <div
   class="wheel"
-  bind:this={wheel}
   role="application"
-  aria-label="Interactive HSV color wheel"
+  aria-label="Interactive HSV color wheel. Arrow keys change hue and saturation."
+  tabindex="0"
+  {onkeydown}
   onpointerdown={(event) => {
-    wheel?.setPointerCapture(event.pointerId);
-    updateSelection(event);
+    event.currentTarget.setPointerCapture(event.pointerId);
+    select(event);
   }}
   onpointermove={(event) => {
-    if (event.buttons > 0) updateSelection(event);
+    if (event.buttons > 0) select(event);
   }}
 >
-  <canvas class="wheel-canvas" bind:this={canvas} aria-hidden="true"></canvas>
+  <canvas class="wheel-canvas" {@attach renderColorWheel} aria-hidden="true"></canvas>
 
   <svg class="gamut" viewBox="0 0 100 100" aria-hidden="true">
-    {#if vertices.length >= 3}
-      <polygon points={pointsAttr} class="poly" />
-    {:else if vertices.length === 2}
+    {#if points.length >= 3}
+        <polygon points={points.map((p) => `${p.x}, ${p.y}`).join(' ')} class="poly" />
+    {:else if points.length === 2}
       <line
-        x1={vertices[0].x} y1={vertices[0].y}
-        x2={vertices[1].x} y2={vertices[1].y}
+        x1={points[0].x} y1={points[0].y}
+        x2={points[1].x} y2={points[1].y}
         class="poly"
       />
     {/if}
 
-    {#each vertices as p, i (i)}
-      <circle cx={p.x} cy={p.y} r="1.6" class="vertex" style:fill={state.palette[i].hex} />
+    {#each wheel.palette as { offset, hex, point } (offset)}
+      <circle cx={point.x} cy={point.y} r="1.6" class="vertex" style:fill={hex} />
     {/each}
   </svg>
 
@@ -67,14 +67,14 @@
 
   <div
     class="marker selected"
-    style:left="{state.selectedPoint.x}%"
-    style:top="{state.selectedPoint.y}%"
+    style:left="{wheel.selectedPoint.x}%"
+    style:top="{wheel.selectedPoint.y}%"
   ></div>
 
   <div
     class="marker opposite"
-    style:left="{state.oppositePoint.x}%"
-    style:top="{state.oppositePoint.y}%"
+    style:left="{wheel.oppositePoint.x}%"
+    style:top="{wheel.oppositePoint.y}%"
   ></div>
 
   <div class="center"></div>

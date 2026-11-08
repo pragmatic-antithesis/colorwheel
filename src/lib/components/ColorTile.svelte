@@ -1,12 +1,18 @@
 <script lang="ts">
-  let { hex, hue, label }: { hex: string; hue: number; label: string } = $props();
+    import type { PaletteEntry } from '#lib/color-wheel-state.svelte.ts';
+
+    let { entry }: { entry: PaletteEntry } = $props();
+
+    const label = $derived(
+      entry.offset === 0 ? 'Selected' : `${entry.offset > 0 ? '+' : ''}${entry.offset}º`
+    );
 </script>
 
-<figure class="tile" style:--swatch={hex}>
+<figure class="tile" style:--swatch={entry.hex}>
   <div class="chip"></div>
   <figcaption>
-    <strong>{hex}</strong>
-    <small>{label} · {hue}°</small>
+    <strong>{entry.hex}</strong>
+    <small>{label} · {Math.round(entry.hue)}°</small>
   </figcaption>
 </figure>
 
