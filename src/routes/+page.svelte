@@ -21,120 +21,130 @@
   />
 </svelte:head>
 
-<main>
-  <h1>Color Wheel</h1>
+<main style:--selected-color={wheel.selectedHex} style:--complementary-color={wheel.oppositeHex}>
+    <section class="color-panels" aria-label="Selected and complementary colors">
+        <SidePanel color="var(--selected-color)" />
+        <SidePanel color="var(--complementary-color)" />
+    </section>
+    <section class="controls">
+        <h1>Color Wheel</h1>
 
-  <p class="subtitle">
-    Click or drag anywhere inside the wheel to select a color.
-  </p>
+        <p class="subtitle">
+        Click or drag anywhere inside the wheel to select a color.
+        </p>
 
-  <div class="wheel-container">
-    <SidePanel side="left" color={wheel.selectedHex} />
-    <ColorWheel {wheel} />
-    <SidePanel side="right" color={wheel.oppositeHex} />
-  </div>
+        <div class="wheel-container">
+        <ColorWheel {wheel} />
+        </div>
 
-  <label class="scheme">
-    Harmony
-    <select bind:value={wheel.scheme}>
-      {#each Object.entries(SCHEMES) as [value, {label}] (value)}
-        <option {value}>{label}</option>
-      {/each}
-    </select>
-  </label>
+        <label class="scheme">
+            Harmony
+            <select bind:value={wheel.scheme}>
+                {#each Object.entries(SCHEMES) as [value, {label}] (value)}
+                <option {value}>{label}</option>
+                {/each}
+            </select>
+        </label>
 
-  <label class="scheme">
-      Offset
-      <input
-          type="range"
-          min="-180"
-          max="180"
-          step="1"
-          value={wheel.tilt}
-          onpointerdown={() => (dragging = true)}
-          oninput={(event) => {
-            let value = event.currentTarget.valueAsNumber;
-            if (dragging && Math.abs(value) < SNAP) {
-              value = 0;
-              event.currentTarget.value = '0';
-            }
-            wheel.tilt = value;
-          }}
-      />
-      <output>{wheel.tilt}º</output>
-  </label>
+        <label class="scheme">
+            Offset
+            <input
+                type="range"
+                min="-180"
+                max="180"
+                step="1"
+                value={wheel.tilt}
+                onpointerdown={() => (dragging = true)}
+                oninput={(event) => {
+                let value = event.currentTarget.valueAsNumber;
+                if (dragging && Math.abs(value) < SNAP) {
+                    value = 0;
+                    event.currentTarget.value = '0';
+                }
+                wheel.tilt = value;
+                }}
+            />
+            <output>{wheel.tilt}º</output>
+        </label>
 
-  <SpinControls {wheel} />
+        <SpinControls {wheel} />
 
-  <section
-    class="palette"
-    style:--cols={wheel.palette.length}
-    aria-label="Selected color harmony"
-  >
-    {#each wheel.palette as entry (entry.offset)}
-      <ColorTile {entry}/>
-    {/each}
-  </section>
+        <section
+            class="palette"
+            style:--cols={wheel.palette.length}
+            aria-label="Selected color harmony"
+            >
+            {#each wheel.palette as entry (entry.offset)}
+                <ColorTile {entry}/>
+            {/each}
+        </section>
 
-  <section class="details" aria-live="polite">
-    <p>Hue: {Math.round(wheel.hue)}°</p>
-    <p>Saturation: {(wheel.saturation * 100).toFixed(1)}%</p>
+        <section class="details" aria-live="polite">
+            <p>Hue: {Math.round(wheel.hue)}°</p>
+            <p>Saturation: {(wheel.saturation * 100).toFixed(1)}%</p>
+        </section>
   </section>
 </main>
 
 <style>
-  main {
-    min-height: 100vh;
+    .color-panels {
+        height: 100dvh;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .controls {
+    min-height: 100dvh;
     padding: 2rem 1rem;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 1rem;
-  }
+    }
 
-  h1 { margin: 0; font-size: 2rem; }
+    h1 { margin: 0; font-size: 2rem; }
 
-  .subtitle { max-width: 36rem; margin: 0; color: #aaa; text-align: center; }
+    .subtitle { max-width: 36rem; margin: 0; color: #aaa; text-align: center; }
 
-  .wheel-container { position: relative; width: min(80vw, 440px); margin: 1rem 0; }
+    .wheel-container { width: min(80vw, 440px); margin: 1rem 0; }
 
-  .scheme {
+    .scheme {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     color: #aaa;
     font-size: 0.9rem;
-  }
+    }
 
-  .scheme select {
+    .scheme select {
     padding: 0.4rem 0.6rem;
     border: 1px solid #555;
     border-radius: 6px;
     background: #22222a;
     color: white;
     font: inherit;
-  }
+    }
 
-  .palette {
+    .palette {
     width: min(100%, 440px);
     display: grid;
     grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
     gap: 0.75rem;
-  }
+    }
 
-  .details {
+    .details {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.5rem 1rem;
     color: #aaa;
     font-size: 0.9rem;
-  }
+    }
 
-  .details p { margin: 0; }
+    .details p { margin: 0; }
 
-  @media (max-width: 360px) {
+    @media (max-width: 360px) {
     .palette { gap: 0.4rem; }
-  }
+    }
 </style>
