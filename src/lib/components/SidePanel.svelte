@@ -14,5 +14,10 @@
 <style>
     .panel {
         background: var(--color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-left: 20vw;
+        padding-top: 15vh;
     }
 </style>

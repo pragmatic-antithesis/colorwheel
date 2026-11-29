@@ -76,7 +76,7 @@
     </div>
 
     <button type="button" onclick={() => (wheel.spinning ? wheel.stopSpin() : wheel.startSpin())}>
-        {wheel.spinning ? 'Stop' : 'Start'}
+        {wheel.spinning ? 'Stop' : 'Spin'}
     </button>
 </fieldset>
 

@@ -19,13 +19,13 @@ export interface PaletteEntry {
 
 export class ColorWheelState {
   hue = $state(30);
-  saturation = $state(0.8);
+  saturation = $state(0.7);
   scheme = $state<Scheme>('complementary');
   tilt = $state(0);
-  speed = $state(60);
+  speed = $state(0.3);
   direction = $state<'counterclockwise' | 'clockwise'>('counterclockwise');
   spinRadius = $state<number | null>(null);
-  spinning = $state(false);
+  spinning = $state(true);
 
   selectedHex = $derived(hsvToHex(this.hue + this.tilt, this.saturation));
   oppositeHex = $derived(hsvToHex(this.hue + 180, this.saturation));
