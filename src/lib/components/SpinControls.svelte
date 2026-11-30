@@ -75,7 +75,7 @@
         </label>
     </div>
 
-    <button type="button" onclick={() => (wheel.spinning ? wheel.stopSpin() : wheel.startSpin())}>
+    <button class="action-button" type="button" onclick={() => (wheel.spinning ? wheel.stopSpin() : wheel.startSpin())}>
         {wheel.spinning ? 'Stop' : 'Spin'}
     </button>
 </fieldset>
@@ -109,19 +109,5 @@
         min-width: 3.5rem;
         text-align: right;
         font-variant-numeric: tabular-nums;
-    }
-
-    button {
-        padding: 0.5rem 0.75rem;
-        border: 1px solid #555;
-        border-radius: 6px;
-        background: #22222a;
-        color: white;
-        font: inherit;
-        cursor: pointer;
-    }
-
-    button:hover {
-        border-color: #aaa;
     }
 </style>
