@@ -8,13 +8,11 @@
         to,
         color,
         duration = 1.5,
-        viewBox = "0 0 200 200"
     }: {
         from: string;
         to: string;
         color: string;
         duration?: number;
-        viewBox?: string;
     } = $props();
 
     let shape: SVGPathElement;
@@ -32,7 +30,7 @@
     });
 </script>
 
-<svg {viewBox} aria-hidden="true">
+<svg viewBox="0 0 100 100" aria-hidden="true">
     <path
         bind:this={shape}
         d={from}
@@ -42,6 +40,8 @@
 
 <style>
     svg {
-        display: flex;
+        display: block;
+        width: 100%;
+        height: 100%;
     }
 </style>
