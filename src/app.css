@@ -10,3 +10,17 @@
     color: #f5f5f5;
     font-family: system-ui, sans-serif;
   }
+
+  .action-button {
+        padding: 0.5rem 0.75rem;
+        border: 1px solid #555;
+        border-radius: 6px;
+        background: #22222a;
+        color: white;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .action-button:hover {
+        border-color: #aaa;
+    }
