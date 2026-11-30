@@ -5,7 +5,7 @@
   import SpinControls from '#lib/components/SpinControls.svelte'
   import Morph from "#lib/components/Morph.svelte";
   import { ColorWheelState, SCHEMES } from '#lib/color-wheel-state.svelte.ts';
-  import { l1, l2, r1, r2 } from '#lib/shapes';
+  import { l1, l2, r1, r2, triangle, star, hexagon, circle } from '#lib/shapes.ts';
 
   const wheel = new ColorWheelState();
   const SNAP = 3;
@@ -26,7 +26,7 @@
 </svelte:head>
 
 <main style:--selected-color={wheel.selectedHex} style:--complementary-color={wheel.oppositeHex}>
-    <button onclick={() => showMorph = true}>
+    <button class="action-button" onclick={() => showMorph = true}>
             Iniciar
         </button>
     <section class="color-panels" aria-label="Selected and complementary colors">
@@ -38,6 +38,12 @@
                     color="var(--complementary-color)"
                     duration={TRANSF}
                 />
+                <Morph
+                    from={triangle}
+                    to={star}
+                    color="var(--complementary-color)"
+                    duration={TRANSF}
+                />      
             {/if}
         </SidePanel>
         <SidePanel color="var(--complementary-color)">
@@ -45,6 +51,12 @@
                 <Morph
                     from={r1}
                     to={r2}
+                    color="var(--selected-color)"
+                    duration={TRANSF}
+                />
+                <Morph
+                    from={hexagon}
+                    to={circle}
                     color="var(--selected-color)"
                     duration={TRANSF}
                 />
