@@ -1,3 +1,7 @@
+# Trabalho final da disciplina Narrativas e Visualidades I - 2º semestre 2026
+
+Repositório para apresentação final
+
 ## Offline build
 
  
