@@ -26,7 +26,7 @@
 </svelte:head>
 
 <main style:--selected-color={wheel.selectedHex} style:--complementary-color={wheel.oppositeHex}>
-    <button class="action-button" onclick={() => (showMorph = !showMorph)}>
+    <button class="action-button start-button" onclick={() => (showMorph = !showMorph)}>
         {showMorph ? 'Parar' : 'Iniciar'}
     </button>
     <section class="color-panels" aria-label="Selected and complementary colors">
@@ -126,6 +126,13 @@
         align-items: center;
         justify-content: center;
         gap: 1rem;
+    }
+
+    .start-button {
+        display: block;
+        margin: 0.3rem;
+        margin-inline: auto;
+        min-width: 10vw;
     }
 
     h1 { margin: 0; font-size: 2rem; }
